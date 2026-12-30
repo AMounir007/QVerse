@@ -9,6 +9,7 @@
         <packages>
             <package name="com.mounir.learn.qverse.examples.web"/>
             <package name="com.mounir.learn.qverse.examples.api"/>
+            <package name="com.mounir.learn.qverse.examples.unit"/>
         </packages>
     </test>
 </suite>

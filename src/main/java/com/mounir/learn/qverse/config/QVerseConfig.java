@@ -43,8 +43,11 @@ public interface QVerseConfig extends Config {
     @Key("execution.mode") @DefaultValue("LOCAL")
     ExecutionMode executionMode();
 
-    @Key("grid.url") @DefaultValue("http://localhost:4444/wd/hub")
+    @Key("grid.url") @DefaultValue("http://localhost:4444")
     String gridUrl();
+
+    @Key("cloud.url") @DefaultValue("")
+    String cloudUrl();
 
     @Key("download.dir") @DefaultValue("target/downloads")
     String downloadDir();

@@ -3,10 +3,8 @@ name: Release
 # Publishes a GitHub Release (shows in followers' feeds like SHAFT) when a tag like 1.0.2 is pushed.
 on:
   push:
-    branches:
-      - main
     tags:
-      - '[0-9]+.[0-9]+.[0-9]+*'
+      - '[0-9]*'
   workflow_dispatch:
     inputs:
       version:
@@ -51,8 +49,14 @@ jobs:
             IFS='.' read -r MA MI PA <<< "${LAST%%-*}"
             VERSION="$MA.$MI.$((PA+1))"
           fi
-          echo "Releasing $VERSION"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid release version: $VERSION" >&2
+            exit 1
+          fi
+          PREV=$(git tag --list '[0-9]*' --sort=-v:refname | grep -Fxv "$VERSION" | head -n1 || true)
+          echo "Releasing $VERSION (previous: ${PREV:-none})"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "previous=$PREV" >> "$GITHUB_OUTPUT"
 
       - name: Build
         run: |

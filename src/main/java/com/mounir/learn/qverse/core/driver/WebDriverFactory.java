@@ -37,9 +37,11 @@ public final class WebDriverFactory {
         QVerseConfig c = ConfigManager.config();
         try {
             Capabilities options = options(browser, c);
-            WebDriver driver = c.executionMode() == ExecutionMode.LOCAL
-                    ? local(browser, options)
-                    : remote(c.gridUrl(), options);
+            WebDriver driver = switch (c.executionMode()) {
+                case LOCAL -> local(browser, options);
+                case GRID -> remote(c.gridUrl(), options);
+                case CLOUD -> remote(c.cloudUrl(), options);
+            };
             driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(c.pageLoadTimeout()));
             if (!c.headless()) {
                 driver.manage().window().maximize();

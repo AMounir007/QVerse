@@ -19,7 +19,7 @@ mvn test -Papi            # API suite
 mvn test -Psmoke,headless # smoke gate
 mvn allure:serve          # Allure report
 ```
-Execution dashboard: `target/qverse-dashboard/index.html`
+Execution dashboard: `target/qverse-dashboard/<suite-name>/index.html` (suite-isolated; JSON summary is alongside it)
 
 ## Documentation
 | Guide | For |

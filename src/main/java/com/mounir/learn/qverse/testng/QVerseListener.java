@@ -34,13 +34,14 @@ public class QVerseListener implements ITestListener, ISuiteListener, IAnnotatio
 
     @Override
     public void onStart(ISuite suite) {
+        ExecutionDashboard.startSuite(suite.getName());
         LOG.info("==== QVerse suite '{}' started on env '{}' ====", suite.getName(), ConfigManager.config().env());
         AllureEnvironmentWriter.write();
     }
 
     @Override
     public void onFinish(ISuite suite) {
-        ExecutionDashboard.publish();
+        ExecutionDashboard.publish(suite.getName());
     }
 
     @Override
@@ -52,7 +53,7 @@ public class QVerseListener implements ITestListener, ISuiteListener, IAnnotatio
     public void onTestSuccess(ITestResult result) {
         LOG.info("<<< PASSED {}", name(result));
         ReportManager.attachText("Execution log", QVerseLogger.drainThreadLog());
-        ExecutionDashboard.record(name(result), "PASSED", duration(result), null);
+        ExecutionDashboard.record(suiteName(result), name(result), "PASSED", duration(result), null);
     }
 
     @Override
@@ -68,7 +69,7 @@ public class QVerseListener implements ITestListener, ISuiteListener, IAnnotatio
             ReportManager.attachText("QVerse failure insight", insight.toString());
             category = insight.category();
         }
-        ExecutionDashboard.record(name(result), "FAILED", duration(result), category);
+        ExecutionDashboard.record(suiteName(result), name(result), "FAILED", duration(result), category);
     }
 
     @Override
@@ -78,7 +79,11 @@ public class QVerseListener implements ITestListener, ISuiteListener, IAnnotatio
             ReportManager.attachScreenshot("Screenshot before retry");
         }
         ReportManager.attachText("Execution log", QVerseLogger.drainThreadLog());
-        ExecutionDashboard.record(name(result), status, duration(result), null);
+        ExecutionDashboard.record(suiteName(result), name(result), status, duration(result), null);
+    }
+
+    private static String suiteName(ITestResult r) {
+        return r.getTestContext().getSuite().getName();
     }
 
     private static String name(ITestResult r) {
